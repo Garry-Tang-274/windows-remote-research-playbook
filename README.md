@@ -1,22 +1,17 @@
 # Windows 远程科研开发排障手册
 # Windows Remote Research Development Playbook
 
-![Status](https://img.shields.io/badge/status-maintained-2f81f7)
-![Scope](https://img.shields.io/badge/scope-research%20engineering-8957e5)
-![Language](https://img.shields.io/badge/docs-bilingual-d8aa56)
-![License](https://img.shields.io/badge/license-MIT-3fb950)
+[鼠标撞上隐形边界？](docs/windows-pointer-lock.md) · [SSH 连不上？](docs/ssh-diagnosis.md) · [网页能开，桌面应用却超时？](docs/windows-flclash-routing.md)
 
-这是一本面向学生和初学者的远程科研开发手册，覆盖 Windows 到 Linux 服务器的连接、校园 VPN、FlClash / TUN / 系统代理、远程编辑器、Python 环境、GitHub 发布、信息脱敏，以及独立的 Android 网络排障附录。
+[Cursor trapped?](docs/windows-pointer-lock.md) · [SSH failing?](docs/ssh-diagnosis.md) · [Browser works but desktop app times out?](docs/windows-flclash-routing.md)
 
-This is a remote research-development playbook for students and beginners, covering Windows-to-Linux server access, campus VPNs, FlClash / TUN / system-proxy troubleshooting, remote editors, Python environments, GitHub publishing, information redaction, and a separate Android networking appendix.
+[VPN 路由](docs/vpn-routing.md) · [Python 环境](docs/python-environments.md) · [GitHub 发布](docs/github-repository-publishing.md) · [安全脱敏](docs/security-redaction.md) · [个人主页](https://garry-tang-274.github.io)
 
-> **核心方法：** 先定位故障层级，再一次只改变一个变量；记录修改前现象、唯一改动、预期结果和实际结果。
->
-> **Core method:** Identify the failing layer first, then change one variable at a time; record the initial symptom, the single change, the expected result, and the observed result.
+[VPN routing](docs/vpn-routing.md) · [Python environments](docs/python-environments.md) · [GitHub publishing](docs/github-repository-publishing.md) · [Security redaction](docs/security-redaction.md) · [Portfolio](https://garry-tang-274.github.io)
 
-[SSH 排障](docs/ssh-diagnosis.md) · [Windows FlClash / TUN](docs/windows-flclash-routing.md) · [VPN 路由](docs/vpn-routing.md) · [Python 环境](docs/python-environments.md) · [GitHub 发布](docs/github-repository-publishing.md) · [安全脱敏](docs/security-redaction.md) · [个人主页](https://garry-tang-274.github.io)
+先测量，再一次只改一个变量。保留能用的连接，记下每次改动前后的结果。
 
-[SSH diagnosis](docs/ssh-diagnosis.md) · [Windows FlClash / TUN](docs/windows-flclash-routing.md) · [VPN routing](docs/vpn-routing.md) · [Python environments](docs/python-environments.md) · [GitHub publishing](docs/github-repository-publishing.md) · [Security redaction](docs/security-redaction.md) · [Portfolio](https://garry-tang-274.github.io)
+Measure first, then change one variable at a time. Preserve working connections and record the result before and after each change.
 
 ## 推荐排障顺序
 ## Recommended Troubleshooting Order
@@ -25,9 +20,9 @@ This is a remote research-development playbook for students and beginners, cover
 
 For remote-server problems, first confirm local network and target-port reachability; second run SSH directly in PowerShell; third inspect VS Code, Zed, or another editor; finally address Python environments and project dependencies.
 
-Windows 代理问题优先回到“规则模式 + 系统代理开 + TUN 关”的诊断基线，再分别测试国内网站、GitHub / ChatGPT、桌面应用和 SSH。不要用网页是否正常来推断桌面应用或 SSH 一定走同一条路径。
+Windows 网络异常时，先记录还能用的连接。浏览器、桌面应用和 SSH 可能走不同路径。若当前远程会话依赖 TUN，先准备好本机恢复方式，再考虑切换。
 
-For Windows proxy problems, first return to the diagnostic baseline of rule mode with the system proxy enabled and TUN disabled, then test domestic websites, GitHub / ChatGPT, desktop applications, and SSH separately. Do not infer that desktop applications or SSH use the same path merely because the web works.
+Record what still works before changing Windows networking. Browsers, desktop apps and SSH may use different routes. If the remote session depends on TUN, arrange local recovery before switching it off.
 
 GitHub 发布问题应先确认操作环境与权限，再区分少量文件写入、Git Tree 批量提交和本机 Git 推送；完成后重新读取关键文件，并检查临时恢复内容是否已经清理。
 
@@ -54,9 +49,9 @@ On Windows, when domestic sites work but GitHub / GPT is very slow, or enabling 
 
 [`docs/windows-flclash-routing.md`](docs/windows-flclash-routing.md)
 
-收集可公开分享的本机环境摘要。脚本默认不会导出密码、令牌或 SSH 私钥：
+在 Windows 上生成本机环境摘要，无需管理员权限。默认会写入或覆盖当前目录的 `environment_summary.txt`；用 `-OutputPath` 指定新文件，分享前检查非标准安装路径，用完可删除该报告。
 
-Collect a local environment summary suitable for public sharing. By default, the script does not export passwords, tokens, or SSH private keys:
+On Windows, collect an environment summary without elevation. This creates or replaces `environment_summary.txt` in the current directory. Use `-OutputPath` for a fresh filename, review custom installation paths before sharing and remove the report when done.
 
 ```powershell
 .\scripts\collect_environment_info.ps1

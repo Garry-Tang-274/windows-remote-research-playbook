@@ -20,16 +20,12 @@ Browsers can usually use the Windows system proxy; some desktop applications may
 
 Therefore, “the website opens” does not prove that the desktop application has a working path; a working ChatGPT web session does not prove that a desktop Remote path works; and a working GitHub website does not prove SSH reachability to a research server.
 
-## 推荐基线：规则模式 + 系统代理开 + TUN 关
-## Recommended Baseline: Rule Mode + System Proxy On + TUN Off
+## 先记下还能用的路径
+## Preserve the working path
 
-在 Windows 桌面端遇到网络异常时，建议先回到一个最容易解释的基线：FlClash 使用规则模式，系统代理开启，TUN 关闭。此时先只验证浏览器和普通 HTTPS 流量。
+记录当前规则、系统代理和 TUN 状态，分别试浏览器、桌面应用和已有的远程连接。如果切换代理会切断唯一的控制通道，先安排本机恢复，再做下面的对照。单位要求的连接方式保持不变。
 
-When Windows desktop networking becomes unstable, first return to a baseline that is easy to reason about: use rule mode in FlClash, enable the system proxy, and disable TUN. At this stage, validate only browser and ordinary HTTPS traffic.
-
-这个基线不是永久推荐配置，而是诊断起点。若此时国内网站正常，而 GitHub、ChatGPT 等外部站点明显变慢或无法访问，至少说明本机基础网络仍然可用，下一步应优先检查节点、规则命中、DNS 和代理链路，而不是立刻重置 Windows 网络。
-
-This baseline is a diagnostic starting point, not a permanent recommendation. If domestic websites work normally while external sites such as GitHub or ChatGPT become very slow or unreachable, the underlying local network is at least still usable; inspect the node, rule matching, DNS, and proxy path before resetting Windows networking.
+Record the current rules, system proxy and TUN state. Check the browser, desktop client and existing remote access separately. If a switch could cut off your only control path, arrange local recovery before comparing states. Keep institution-required connections intact.
 
 ## 建立三组对照
 ## Build Three Controlled States
@@ -48,9 +44,9 @@ Use this state to confirm that the local Wi-Fi or Ethernet connection and ordina
 ### B：规则模式，系统代理开启，TUN 关闭
 ### B: Rule Mode, System Proxy On, TUN Off
 
-这是 Windows 上最适合作为第一基线的状态。若浏览器正常而某个桌面应用失败，说明应用与浏览器可能没有使用同一条网络路径。
+这组对照用于单独看系统代理的效果。若浏览器正常而某个桌面应用失败，说明应用与浏览器可能没有使用同一条网络路径。
 
-This is the best first baseline on Windows. If the browser works but a desktop application fails, the application and browser may not be using the same network path.
+Use this state to isolate the effect of the system proxy. If the browser works but a desktop application fails, the application and browser may not be using the same network path.
 
 ### C：在 B 的基础上临时开启 TUN
 ### C: Temporarily Enable TUN on Top of B
@@ -82,9 +78,9 @@ curl.exe -I https://github.com
 ### 开启 TUN 后所有网站都变慢或不稳定
 ### Enabling TUN Makes the Whole Network Slow or Unstable
 
-这类现象更像 TUN 引入了新的路由、DNS 或虚拟网卡路径，而不是“外网节点单纯太慢”。第一步应关闭 TUN 回到基线 B，确认问题是否立即消失。
+这类现象更像 TUN 引入了新的路由、DNS 或虚拟网卡路径，而不是“外网节点单纯太慢”。如果刚从 B 切到 C，在能安全恢复的前提下退回 B，看变化是否随操作消失。
 
-This pattern is more consistent with TUN introducing a new routing, DNS, or virtual-adapter path than with a merely slow external node. First disable TUN and return to baseline B to see whether the problem disappears immediately.
+This pattern is more consistent with TUN introducing a new routing, DNS, or virtual-adapter path than with a merely slow external node. If you just switched from B to C and can safely restore B, see whether reverting removes the symptom.
 
 以下命令均为只读，可在 TUN 开启前后各运行一次并比较输出。公开日志前必须隐藏接口名称、内部网段和任何可识别的网络信息。
 
@@ -140,13 +136,9 @@ If HTTPS on port 443 works but the SSH port fails, do not start changing GitHub,
 ## 一套适合最近这类故障的恢复顺序
 ## Recovery Sequence for This Recent Failure Pattern
 
-第一步，把 FlClash 恢复到规则模式、系统代理开启、TUN 关闭。第二步，确认国内网站正常。第三步，只测试 GitHub 和目标外部站点。第四步，若外部站点失败，只更换节点并观察连接/请求/日志。第五步，若只有桌面应用失败，临时打开 TUN 做一次对照。第六步，若 TUN 让全网更差，立即关闭并比较路由与 DNS。第七步，SSH 单独使用 `Test-NetConnection` 与 `ssh -vvv` 判断。
+先按原设置分别检查网页、目标应用和 SSH。若只有桌面应用失败，且已确认有独立恢复途径，可比较 B 和 C。若切换后其他应用也受影响，恢复原设置，比较两次记录中的路由和 DNS。不要把某一组对照当作所有机器的默认配置。
 
-First, return FlClash to rule mode with the system proxy enabled and TUN disabled. Second, confirm that ordinary domestic websites work. Third, test only GitHub and the target external site. Fourth, if those sites fail, change only the node and inspect connections, requests, or logs. Fifth, if only a desktop application fails, enable TUN temporarily for one controlled comparison. Sixth, if TUN makes the whole network worse, disable it immediately and compare routes and DNS. Seventh, diagnose SSH separately with `Test-NetConnection` and `ssh -vvv`.
-
-这套顺序的目的不是保证某个客户端一定恢复，而是让每一次失败都能缩小故障层级，避免“什么都重置一遍，最后不知道为什么好了”。
-
-The purpose of this sequence is not to guarantee that one client will recover; it is to make every failed test narrow the fault layer and avoid the pattern of “reset everything and never learn why it started working.”
+Check web access, the affected client and SSH under the original settings. If only the client fails and you have independent recovery, compare B and C. If other applications regress, restore the previous working setup and compare the routes and DNS records. No one test configuration is the default for every machine.
 
 ## 不要做的事
 ## What Not to Do
