@@ -91,6 +91,10 @@ gh repo view OWNER/REPOSITORY
 
 [`docs/github-repository-publishing.md`](docs/github-repository-publishing.md) explains the boundaries between the website, connectors, local Git, and GitHub CLI, covering repository-creation permissions, batch commits, Actions not triggering, integrity verification, and temporary-file cleanup.
 
+[正文已经更新，头图为什么没变？](docs/github-pages-stale.md) 从一个同名图片的例子，分开检查个人主页、Pages 发布和浏览器读到的资源。
+
+[New text, old header image](docs/github-pages-stale.md) uses a replaced image to distinguish the GitHub profile, a Pages deployment and the asset the browser received.
+
 ### Android Clash 分流与后台存活
 ### Android Clash Split Tunneling and Background Survival
 

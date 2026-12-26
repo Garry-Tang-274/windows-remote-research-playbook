@@ -153,6 +153,10 @@ gh run watch --repo OWNER/REPOSITORY
 
 If a workflow is used only for one-time file restoration, delete it after restoration to prevent accidental future runs or misleading readers about the repository's normal architecture.
 
+如果工作流成功了，但网页还是旧的，见[正文已变，头图为什么没变？](github-pages-stale.md)。先核对这次提交和实际发布目录，再看浏览器拿到了哪一份图片。
+
+If the workflow passed but the page still looks old, see [New text, old header image](github-pages-stale.md). Check the commit and publishing directory before checking which image the browser received.
+
 ## 情况五：临时分片与恢复脚本残留
 ## Case 5: Temporary Fragments and Bootstrap Scripts Remain
 
